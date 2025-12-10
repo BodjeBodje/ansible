@@ -1,0 +1,25 @@
+---
+- name: Uninstall Apache Playbook
+  hosts: webservers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Uninstall Apache
+      ansible.builtin.yum:
+        name: httpd
+        state: absent
+
+    - name: Verify Apache is uninstalled
+      ansible.builtin.shell: rpm -q httpd
+      register: apache_check
+      ignore_errors: true
+
+    - name: Print Apache uninstallation status
+      ansible.builtin.debug:
+        msg: >
+          {% if apache_check.rc != 0 %}
+            Apache is successfully uninstalled.
+          {% else %}
+            Apache is still installed.
+          {% endif %}
